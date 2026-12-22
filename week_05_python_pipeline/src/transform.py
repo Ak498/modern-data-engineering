@@ -5,7 +5,7 @@ def transform_data(df):
 
   df = df.copy()
 
-  string_columns = df.select_dtypes(include="object").columns
+  string_columns = df.select_dtypes(include=["object", "str"]).columns
   for column in string_columns:
     df[column] = df[column].astype("string").str.strip()
 
@@ -25,6 +25,13 @@ def transform_data(df):
 
   df = df.dropna(subset=["loan_id", "loan_amount"])
   df = df[df["loan_amount"] > 0]
-  df = df.drop_duplicates(subset=["loan_id"])
+  # Remove identical records
+  df = df.drop_duplicates()
+
+  # Reject conflicting records for the same business key
+  if df["loan_id"].duplicated().any():
+      raise ValueError(
+          "Conflicting records for the same loan_id in one snapshot"
+      )
 
   return df

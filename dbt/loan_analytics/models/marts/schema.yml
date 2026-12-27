@@ -105,3 +105,22 @@ models:
         description: Count of loans with an outstanding balance and no repayments.
         tests:
           - not_null
+
+  - name: fct_repayments_incremental
+    description: >
+      One current row per repayment ID. An older source version cannot
+      overwrite a newer payment, even when the older version arrives later.
+    columns:
+      - name: repayment_id
+        description: Stable identifier shared by all versions of a repayment.
+        tests:
+          - not_null
+          - unique
+      - name: loan_id
+        description: Loan to which this repayment belongs.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_loans')
+                field: loan_id
